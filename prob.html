@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Email Assistant</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: #333;
+        }
+
+        /* HEADER */
+
+        header {
+            height: 65px;
+            background: #087f5b;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 25px;
+        }
+
+        header h1 {
+            font-size: 22px;
+        }
+
+        header span {
+            font-size: 14px;
+        }
+
+        /* MAIN */
+
+        .main {
+            display: flex;
+            min-height: calc(100vh - 65px);
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 220px;
+            background: #fff;
+            padding: 20px 12px;
+            border-right: 1px solid #ddd;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 20px;
+            padding-left: 10px;
+        }
+
+        .menu {
+            padding: 13px 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .menu:hover {
+            background: #e8f5f0;
+        }
+
+        .menu.active {
+            background: #e2f2ec;
+            color: #087f5b;
+            font-weight: bold;
+        }
+
+        /* CONTENT */
+
+        .content {
+            flex: 1;
+            padding: 25px;
+            overflow-x: auto;
+        }
+
+        /* CARDS */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card p {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .card h2 {
+            color: #087f5b;
+        }
+
+        /* EMAIL AREA */
+
+        .email-area {
+            display: grid;
+            grid-template-columns: 45% 55%;
+            gap: 15px;
+        }
+
+        .emails,
+        .details {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .emails h2,
+        .details h2 {
+            margin-bottom: 15px;
+        }
+
+        /* EMAIL ITEM */
+
+        .email {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .email:hover {
+            background: #f4faf8;
+        }
+
+        .email.active {
+            background: #e8f5f0;
+        }
+
+        .email h3 {
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .email p {
+            font-size: 13px;
+            color: #777;
+        }
+
+        .priority {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .high {
+            background: #ffe0e0;
+            color: #d00000;
+        }
+
+        .medium {
+            background: #fff0c2;
+            color: #9a6b00;
+        }
+
+        .low {
+            background: #dff7df;
+            color: #168016;
+        }
+
+        /* DETAILS */
+
+        .select-message {
+            background: #f5f7f7;
+            padding: 20px;
+            border-radius: 8px;
+            color: #777;
+        }
+
+        .analysis {
+            display: none;
+        }
+
+        .analysis-box {
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .analysis-box h4 {
+            margin-bottom: 8px;
+            color: #087f5b;
+        }
+
+        .analysis-box p {
+            color: #555;
+            line-height: 1.5;
+        }
+
+        /* BUTTON */
+
+        .reply-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background: #087f5b;
+            color: white;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .reply-btn:hover {
+            background: #066b4c;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .email-area {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 180px;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .main {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- HEADER -->
+
+<header>
+
+    <h1>📧 AI Email Assistant</h1>
+
+    <span>Smart Email Management</span>
+
+</header>
+
+
+<div class="main">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <h3>📂 My Inbox</h3>
+
+        <div class="menu active">
+            📥 Inbox
+        </div>
+
+        <div class="menu">
+            ⭐ Important
+        </div>
+
+        <div class="menu">
+            📌 Tasks
+        </div>
+
+        <div class="menu">
+            📅 Deadlines
+        </div>
+
+        <div class="menu">
+            🛡️ Spam & Phishing
+        </div>
+
+        <div class="menu">
+            🤖 AI Replies
+        </div>
+
+        <div class="menu">
+            ⚙️ Settings
+        </div>
+
+    </aside>
+
+
+    <!-- CONTENT -->
+
+    <main class="content">
+
+
+        <!-- DASHBOARD CARDS -->
+
+        <div class="cards">
+
+            <div class="card">
+
+                <p>Total Emails</p>
+
+                <h2>128</h2>
+
+            </div>
+
+
+            <div class="card">
+
+                <p>High Priority</p>
+
+                <h2>12</h2>
+
+            </div>
+
+
+            <div class="card">
+
+                <p>Pending Tasks</p>
+
+                <h2>8</h2>
+
+            </div>
+
+
+            <div class="card">
+
+                <p>Spam Detected</p>
+
+                <h2>17</h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- EMAIL SECTION -->
+
+        <div class="email-area">
+
+
+            <!-- EMAIL LIST -->
+
+            <section class="emails">
+
+                <h2>📨 Emails</h2>
+
+
+                <div class="email active"
+                     onclick="showEmail(0, this)">
+
+                    <h3>Project Deadline Reminder</h3>
+
+                    <p>From: manager@company.com</p>
+
+                    <span class="priority high">
+                        HIGH
+                    </span>
+
+                </div>
+
+
+                <div class="email"
+                     onclick="showEmail(1, this)">
+
+                    <h3>Team Meeting Tomorrow</h3>
+
+                    <p>From: team@company.com</p>
+
+                    <span class="priority medium">
+                        MEDIUM
+                    </span>
+
+                </div>
+
+
+                <div class="email"
+                     onclick="showEmail(2, this)">
+
+                    <h3>Congratulations! You Won</h3>
+
+                    <p>From: unknown@example.com</p>
+
+                    <span class="priority low">
+                        SPAM
+                    </span>
+
+                </div>
+
+
+                <div class="email"
+                     onclick="showEmail(3, this)">
+
+                    <h3>Assignment Submission</h3>
+
+                    <p>From: professor@college.edu</p>
+
+                    <span class="priority high">
+                        HIGH
+                    </span>
+
+                </div>
+
+
+            </section>
+
+
+            <!-- EMAIL DETAILS -->
+
+            <section class="details">
+
+                <h2>🔍 Select an Email</h2>
+
+
+                <div id="message"
+                     class="select-message">
+
+                    Click on an email from the list
+                    to analyze it using AI.
+
+                </div>
+
+
+                <div id="analysis"
+                     class="analysis">
+
+
+                    <div class="analysis-box">
+
+                        <h4>🤖 AI Summary</h4>
+
+                        <p id="summary"></p>
+
+                    </div>
+
+
+                    <div class="analysis-box">
+
+                        <h4>⚡ Priority</h4>
+
+                        <p id="priority"></p>
+
+                    </div>
+
+
+                    <div class="analysis-box">
+
+                        <h4>🏷️ Category</h4>
+
+                        <p id="category"></p>
+
+                    </div>
+
+
+                    <div class="analysis-box">
+
+                        <h4>😊 Sentiment</h4>
+
+                        <p id="sentiment"></p>
+
+                    </div>
+
+
+                    <div class="analysis-box">
+
+                        <h4>✅ Tasks</h4>
+
+                        <p id="tasks"></p>
+
+                    </div>
+
+
+                    <div class="analysis-box">
+
+                        <h4>📅 Deadline</h4>
+
+                        <p id="deadline"></p>
+
+                    </div>
+
+
+                    <button class="reply-btn"
+                            onclick="generateReply()">
+
+                        ✨ Generate AI Reply
+
+                    </button>
+
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+
+<script>
+
+
+/* EMAIL DATA */
+
+const emails = [
+
+    {
+
+        summary:
+        "The project deadline is approaching. The manager has asked the team to complete and submit the project report before the deadline.",
+
+        priority:
+        "🔴 HIGH",
+
+        category:
+        "💼 Work",
+
+        sentiment:
+        "⚠️ Urgent / Serious",
+
+        tasks:
+        "Complete the project report and submit it to the manager.",
+
+        deadline:
+        "15 August 2026"
+
+    },
+
+
+    {
+
+        summary:
+        "A team meeting is scheduled for tomorrow. Team members are requested to attend the meeting and discuss the current project progress.",
+
+        priority:
+        "🟡 MEDIUM",
+
+        category:
+        "📅 Meeting",
+
+        sentiment:
+        "🙂 Neutral",
+
+        tasks:
+        "Attend the team meeting and prepare project updates.",
+
+        deadline:
+        "Tomorrow, 10:00 AM"
+
+    },
+
+
+    {
+
+        summary:
+        "The email claims that the recipient has won a prize and asks them to take further action.",
+
+        priority:
+        "🟢 LOW / SPAM",
+
+        category:
+        "🛡️ Spam & Phishing",
+
+        sentiment:
+        "⚠️ Suspicious",
+
+        tasks:
+        "No action recommended.",
+
+        deadline:
+        "None"
+
+    },
+
+
+    {
+
+        summary:
+        "The professor has informed students that the assignment must be submitted before the specified deadline.",
+
+        priority:
+        "🔴 HIGH",
+
+        category:
+        "📚 Academic",
+
+        sentiment:
+        "⚠️ Urgent",
+
+        tasks:
+        "Complete and submit the assignment.",
+
+        deadline:
+        "20 August 2026"
+
+    }
+
+];
+
+
+
+/* SHOW EMAIL */
+
+function showEmail(index, element) {
+
+
+    /* Active email */
+
+    document
+        .querySelectorAll(".email")
+        .forEach(function(item) {
+
+            item.classList.remove("active");
+
+        });
+
+
+    element.classList.add("active");
+
+
+    /* Hide default message */
+
+    document.getElementById("message")
+        .style.display = "none";
+
+
+    /* Show analysis */
+
+    document.getElementById("analysis")
+        .style.display = "block";
+
+
+    /* Display data */
+
+    document.getElementById("summary")
+        .innerText =
+        emails[index].summary;
+
+
+    document.getElementById("priority")
+        .innerText =
+        emails[index].priority;
+
+
+    document.getElementById("category")
+        .innerText =
+        emails[index].category;
+
+
+    document.getElementById("sentiment")
+        .innerText =
+        emails[index].sentiment;
+
+
+    document.getElementById("tasks")
+        .innerText =
+        emails[index].tasks;
+
+
+    document.getElementById("deadline")
+        .innerText =
+        emails[index].deadline;
+
+}
+
+
+
+/* AI REPLY */
+
+function generateReply() {
+
+    alert(
+        "AI Reply Suggestion:\n\n" +
+        "Thank you for your email. " +
+        "I have reviewed the information and " +
+        "will take the required action before the deadline."
+    );
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
